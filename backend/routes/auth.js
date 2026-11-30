@@ -56,7 +56,7 @@ router.post('/login', rateLimiter(60000, 10), async (req, res) => {
         }
 
         const token = jwt.sign(
-            { userId: user.id, username: user.username },
+            { userId: user.id, username: user.username, tag: user.tag },
             SECRET_KEY,
             { expiresIn: '24h' }
         );
@@ -64,7 +64,15 @@ router.post('/login', rateLimiter(60000, 10), async (req, res) => {
         res.json({
             message: 'Connexion reussie',
             token,
-            user: { id: user.id, username: user.username }
+            user: {
+                id: user.id,
+                userId: user.id,
+                username: user.username,
+                tag: user.tag,
+                avatar_url: user.avatar_url,
+                bio: user.bio,
+                theme_preference: user.theme_preference
+            }
         });
     } catch (err) {
         console.error('Erreur connexion :', err);
@@ -73,14 +81,28 @@ router.post('/login', rateLimiter(60000, 10), async (req, res) => {
 });
 
 // Recupere l'utilisateur actuel
-router.get('/me', authMiddleware, (req, res) => {
-    res.json({
-        user: {
-            id: req.user.userId,
-            userId: req.user.userId,
-            username: req.user.username
+router.get('/me', authMiddleware, async (req, res) => {
+    try {
+        const user = await userRepo.findById(req.user.userId);
+        if (!user) {
+            return res.status(404).json({ error: 'Utilisateur introuvable.' });
         }
-    });
+        res.json({
+            user: {
+                id: user.id,
+                userId: user.id,
+                username: user.username,
+                tag: user.tag,
+                avatar_url: user.avatar_url,
+                bio: user.bio,
+                theme_preference: user.theme_preference,
+                created_at: user.created_at
+            }
+        });
+    } catch (err) {
+        console.error('Erreur get me :', err);
+        res.status(500).json({ error: 'Erreur serveur.' });
+    }
 });
 
 // Verification du mot de passe du compte (anti brute-force 5 essais/min)

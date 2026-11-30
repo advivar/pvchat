@@ -1,85 +1,139 @@
-# PVCHAT 🔒
+# PVCHAT
 
-Messagerie instantanée sécurisée avec chiffrement de bout en bout (**E2EE**) et protection par mot de passe des discussions.
+PVCHAT est une messagerie instantanée privée (discussions 1-à-1) auto-hébergeable, avec chiffrement de bout en bout côté navigateur et verrouillage individuel des conversations par mot de passe.
 
----
+Le projet est volontairement conçu sans stack lourde : frontend en JavaScript natif (ES Modules, sans framework ni bundler), API Node.js/Express + WebSocket, base PostgreSQL et reverse-proxy Nginx dans Docker Compose.
 
-## 🏗️ Architecture du Projet
+## Fonctionnalités
 
-### 1. Frontend (`/frontend`)
-Le frontend est développé en **JavaScript Vanilla modulaire (ES Modules natifs)** et **CSS découplé**, sans dépendance lourde ni outil de build :
+- Discussions 1-à-1 en temps réel via WebSocket, avec authentification par JWT.
+- Chiffrement de bout en bout (E2EE) des messages texte via la Web Crypto API (`ECDH P-256` + `AES-GCM 256`).
+- Verrouillage par mot de passe configurable conversation par conversation, propre à chaque utilisateur.
+- Envoi de pièces jointes en streaming jusqu'à 512 Mo par fichier (jusqu'à 10 fichiers par message, glisser-déposer, aperçu image et lightbox).
+- Mise en forme Markdown dans les messages (gras, italique, barré, code en ligne, blocs de code copiables, citations, spoilers `||...||`).
+- Comptes avec tag unique (`#xxxxxx`), recherche par pseudo ou tag, avatar, bio, thèmes et panneau de diagnostic cryptographique.
 
-```text
-frontend/
-├── index.html                    # Application principale
-├── login.html                    # Page de connexion
-├── register.html                 # Page d'inscription
-├── style.css                     # Point d'entrée CSS (assemble les modules)
-├── css/
-│   ├── variables.css             # Variables CSS et palette de thèmes
-│   ├── base.css                  # Reset et conteneurs fondamentaux
-│   ├── sidebar.css               # Barre latérale, liste des chats et avatars
-│   ├── chat.css                  # Zone de messages, bulles et compositeur
-│   ├── unlock.css                # Écran inline de déverrouillage de discussion
-│   ├── modals.css                # Modales génériques et paramètres
-│   ├── crypto-modal.css          # Inspection des clés et diagnostic E2EE
-│   └── auth.css                  # Pages d'authentification (login / register)
-└── scripts/
-    ├── app.js                    # Orchestrateur principal de l'application
-    ├── state.js                  # Store d'état global partagé
-    ├── api.js                    # Client HTTP d'accès aux routes API
-    ├── crypto.js                 # Fonctions cryptographiques WebCrypto (ECDH + AES-GCM)
-    ├── websocket.js              # Gestionnaire de flux WebSocket temps réel
-    ├── ui.js                     # Utilitaires de rendu DOM
-    ├── auth-forms.js             # Gestionnaires des formulaires de connexion / inscription
-    ├── chat/
-    │   ├── messages.js           # Envoi, déchiffrement et rafraîchissement des messages
-    │   └── unlock.js             # Déverrouillage et verrouillage instantané
-    └── modals/
-        ├── modal-new-chat.js     # Recherche d'utilisateurs et création de discussion
-        ├── modal-settings.js     # Gestion du mot de passe de salon et suppression
-        ├── modal-crypto.js       # Diagnostic cryptographique et affichage des clés
-        └── modal-info.js         # Informations serveur et statut de connexion
-```
+## Organisation du projet
 
-### 2. Backend (`/backend`)
-API RESTful et serveur WebSocket temps réel sous **Node.js / Express** :
+Le dépôt est découpé en trois parties :
 
 ```text
-backend/
-├── index.js                      # Point d'entrée, CORS et montage des routes
-├── config.js                     # Variables d'environnement et regex
-├── db/
-│   ├── pool.js                   # Pool de connexions PostgreSQL
-│   ├── init.sql                  # Schéma d'initialisation des tables
-│   └── repositories/             # Couche d'accès aux données (SQL isolé)
-│       ├── userRepository.js
-│       ├── conversationRepository.js
-│       └── messageRepository.js
-├── middleware/
-│   ├── auth.js                   # Vérification JWT
-│   ├── rateLimiter.js            # Rate limiter en mémoire (anti-bruteforce)
-│   └── conversation.js           # Vérification de l'appartenance à une discussion
-├── routes/
-│   ├── auth.js                   # /register, /login, /me, /verify-password
-│   ├── users.js                  # /users/search, /users/:id/public-key
-│   └── conversations.js          # /conversations, /conversations/:id/messages
-└── ws/
-    └── socket.js                 # Serveur WebSocket avec authentification JWT
+pvchat/
+├── frontend/                  # Interface statique (HTML, CSS modulaire, JS Vanilla)
+│   ├── index.html             # Application principale
+│   ├── login.html / register.html
+│   ├── css/                   # Feuilles de style découpées par vue/composant
+│   └── scripts/
+│       ├── app.js             # Initialisation, gestion des clés et navigation
+│       ├── crypto.js          # WebCrypto (ECDH P-256, AES-GCM, stockage local)
+│       ├── api.js             # Appels HTTP vers /api
+│       ├── websocket.js       # Connexion /ws et reconnexion auto
+│       ├── state.js           # État partagé en mémoire
+│       ├── chat/              # Messages, déverrouillage, pièces jointes, Markdown
+│       └── modals/            # Nouveau chat, paramètres, compte, diagnostic crypto
+│
+├── backend/                   # API REST et serveur WebSocket (Node.js / Express)
+│   ├── index.js               # Serveur HTTP, CORS, montage des routes et WS
+│   ├── config.js              # Variables d'environnement, limites et quotas
+│   ├── db/
+│   │   ├── init.sql           # Schéma PostgreSQL
+│   │   ├── pool.js            # Connexion PostgreSQL
+│   │   └── repositories/      # Requêtes SQL isolées par domaine
+│   ├── middleware/            # Vérification JWT, appartenance aux chats, rate limiting
+│   ├── routes/                # auth, users, conversations, attachments
+│   ├── services/              # Gestion disque, quota et nettoyage des uploads
+│   └── ws/socket.js           # Diffusion WebSocket ciblée par participant
+│
+└── infra/
+    ├── docker-compose.yml     # Orchestration PostgreSQL 18, backend et Nginx
+    ├── .env.example           # Modèle de configuration
+    └── nginx/default.conf     # Reverse-proxy, routage /api et /ws, en-têtes sécurité
 ```
 
-### 3. Infrastructure (`/infra`)
-- `docker-compose.yml` : Orchestration de PostgreSQL 18, de l'API Node.js et du reverse-proxy Nginx.
-- `nginx/default.conf` : Routage statique, proxy `/api/` et flux `/ws`, avec en-têtes de sécurité HTTP (CSP, X-Frame-Options, HSTS).
+## Architecture et fonctionnement global
 
----
+Tout le trafic passe par Nginx (port `9080` par défaut) :
 
-## 🚀 Démarrage Rapide
+- `/` sert directement les fichiers statiques du dossier `frontend/`.
+- `/api/` redirige les requêtes REST vers le backend Express (sans buffering disque pour supporter le streaming des gros fichiers).
+- `/ws` gère l'upgrade WebSocket vers le même serveur Node.js.
+
+PostgreSQL tourne sur un réseau Docker interne (`db-net`) non exposé à l'extérieur.
+
+À la connexion, le serveur vérifie le mot de passe (`bcrypt`) et délivre un JWT valide 24h. Ce token est transmis dans l'en-tête `Authorization: Bearer` pour l'API et en paramètre de requête à l'ouverture du WebSocket. Lorsqu'un message est envoyé, le backend enregistre le contenu en base puis diffuse l'événement `new_message` uniquement aux connexions WebSocket appartenant aux deux participants de la conversation.
+
+Les pièces jointes sont streamées sur disque via `busboy` sous un nom UUID (`<uuid>.bin`), avec vérification de l'appartenance à la conversation aussi bien à l'upload qu'au téléchargement. Un quota global (20 Go par défaut) et une tâche horaire suppriment automatiquement les fichiers orphelins (> 2h sans message lié) et les fichiers expirés (14 jours par défaut).
+
+> À noter : le chiffrement E2EE porte sur le texte des messages. Les pièces jointes sont protégées par contrôle d'accès serveur (JWT + appartenance à la conversation) mais ne sont pas chiffrées côté client.
+
+## Comment fonctionne le chiffrement (E2EE)
+
+Toute la cryptographie s'exécute dans le navigateur via `window.crypto.subtle` (`frontend/scripts/crypto.js`). Le serveur ne voit jamais les messages en clair et ne connaît aucune clé privée.
+
+1. **Génération et stockage de la paire de clés**
+   À la première connexion sur un navigateur, le client génère une paire de clés asymétriques **ECDH sur la courbe P-256**.
+   - La **clé privée** (format PKCS#8) est conservée uniquement dans le `localStorage`, scopée par identifiant utilisateur (`pvchat_private_key_<userId>`) pour éviter toute collision entre comptes.
+   - La **clé publique** (format SPKI en Base64) est envoyée au serveur (`PUT /api/users/me/public-key`) pour être accessible aux contacts.
+
+2. **Vérification au démarrage**
+   À chaque chargement de l'application, le client vérifie mathématiquement (`verifyKeyPair`) que sa clé privée locale correspond bien à la clé publique stockée sur le serveur, en comparant le résultat d'un échange ECDH contre une clé éphémère. En cas d'incohérence ou d'absence de clé locale, une nouvelle paire est générée et synchronisée.
+
+3. **Dérivation de la clé partagée**
+   À l'ouverture d'une discussion, le client récupère la clé publique de l'interlocuteur (`GET /api/users/:id/public-key`) et dérive localement une clé symétrique **AES-GCM 256 bits** via ECDH (`deriveSharedKey`). Les deux participants obtiennent exactement la même clé partagée sans jamais l'envoyer sur le réseau.
+
+4. **Chiffrement et déchiffrement des messages**
+   Avant l'envoi, chaque message est chiffré en **AES-GCM-256** avec un vecteur d'initialisation (**IV**) aléatoire de 12 octets généré à chaque envoi. Le serveur ne reçoit et ne stocke qu'un payload JSON de la forme :
+   ```json
+   { "ciphertext": "...", "iv": "..." }
+   ```
+   À la réception (chargement de l'historique ou WebSocket), le navigateur déchiffre chaque payload à la volée avec la clé partagée de la conversation.
+
+5. **Empreinte, sauvegarde et rotation**
+   Depuis les paramètres du compte, chaque utilisateur peut consulter son empreinte SHA-256 (*Safety Number*), télécharger une sauvegarde JSON de sa paire de clés, ou la régénérer (après confirmation du mot de passe du compte). Une modale de diagnostic accessible depuis le chat permet aussi d'inspecter l'état de la session et, après saisie du mot de passe du compte, d'afficher les clés actives.
+
+**Point d'attention :** la clé privée étant stockée dans le navigateur courant, changer d'appareil/navigateur ou régénérer sa paire de clés rend illisibles les anciens messages chiffrés avec l'ancienne clé. L'export de secours permet de conserver une copie de sa paire de clés.
+
+## Comment fonctionne le verrouillage des discussions
+
+Le verrouillage d'une conversation est un mécanisme distinct du chiffrement E2EE : il protège l'accès local à une discussion précise dans l'interface sans casser ni altérer le chiffrement des messages échangés.
+
+- **Propre à chaque participant** : le mot de passe est stocké sous forme de hash `bcrypt` dans la table `conversation_settings`, indexé par `(conversation_id, user_id)`. Si un utilisateur verrouille une discussion, l'autre participant n'est pas affecté et n'en a pas connaissance.
+- **Synchronisation multi-onglets** : quand le mot de passe d'une conversation est défini, modifié ou retiré (`PUT /api/conversations/:id/password`), le serveur notifie en WebSocket uniquement les autres sessions du même utilisateur pour mettre l'état de verrouillage à jour immédiatement.
+- **Écran de déverrouillage** : tant qu'une discussion protégée est verrouillée, son aperçu dans la barre latérale n'est pas déchiffré, les messages ne sont pas affichés (remplacés par un écran de saisie inline) et la barre de composition est désactivée.
+- **Vérification et anti-bruteforce** : le déverrouillage passe par `POST /api/conversations/:id/unlock` (limité à 30 essais/minute). Modifier ou supprimer la protection impose de resaisir le mot de passe actuel de la discussion (limité à 10 requêtes/minute).
+- **Reverrouillage automatique** : l'état déverrouillé est conservé uniquement en mémoire vive pour une seule conversation active (`state.unlockedConversationId`). Changer de conversation, recharger la page ou cliquer sur le bouton de verrouillage rapide dans l'en-tête reverrouille immédiatement la discussion.
+
+## Lancement
+
+Prérequis : Docker et Docker Compose.
+
+1. Créer le fichier d'environnement à partir du modèle :
+   ```bash
+   cp infra/.env.example infra/.env
+   ```
+   Modifier `infra/.env` pour définir les identifiants PostgreSQL (`DB_USER`, `DB_PASSWORD`, `DB_NAME`), un `JWT_SECRET` aléatoire et, si besoin, `WEB_PORT` (`9080` par défaut).
+
+2. Démarrer les conteneurs :
+   ```bash
+   cd infra
+   docker compose up -d --build
+   ```
+
+3. Ouvrir `http://localhost:9080` dans le navigateur.
+
+### Variables d'environnement utiles (backend)
+
+En plus de `infra/.env`, le backend accepte les variables optionnelles suivantes (configurables dans `infra/docker-compose.yml`) :
+
+- `CORS_ORIGIN` : origines autorisées séparées par des virgules (`*` par défaut).
+- `MAX_STORAGE_QUOTA` : quota disque global des pièces jointes en octets (20 Go par défaut).
+- `ATTACHMENT_TTL_DAYS` : durée de rétention des pièces jointes avant suppression automatique (14 jours par défaut).
+
+### Tests
+
+Une suite de tests d'intégration API/sécurité est disponible dans `backend/` :
 
 ```bash
-cd infra
-docker compose up -d --build
+cd backend
+npm test
 ```
-
-L'application est immédiatement accessible à l'adresse suivante :
-👉 **http://localhost:8080**

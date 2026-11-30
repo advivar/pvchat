@@ -5,7 +5,9 @@ const { pool } = require('../pool');
 // Récupère l'historique des messages ordonné chronologiquement (avec les pièces jointes éventuelles)
 async function getByConversationId(convId) {
     const result = await pool.query(
-        `SELECT m.id, m.conversation_id, m.sender_id, u.username AS sender_name, m.content, m.created_at,
+        `SELECT m.id, m.conversation_id, m.sender_id, u.username AS sender_name,
+                u.tag AS sender_tag, u.avatar_url AS sender_avatar_url,
+                m.content, m.created_at,
                 m.attachment_id,
                 COALESCE(
                     json_agg(
@@ -22,7 +24,7 @@ async function getByConversationId(convId) {
          JOIN users u ON m.sender_id = u.id
          LEFT JOIN attachments a ON a.message_id = m.id OR a.id = m.attachment_id
          WHERE m.conversation_id = $1
-         GROUP BY m.id, u.username
+         GROUP BY m.id, u.username, u.tag, u.avatar_url
          ORDER BY m.created_at ASC`,
         [convId]
     );

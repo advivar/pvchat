@@ -41,6 +41,7 @@ import { initNewChatModal } from './modals/modal-new-chat.js';
 import { initInfoModal } from './modals/modal-info.js';
 import { initCryptoModal } from './modals/modal-crypto.js';
 import { initSettingsModal, openConversationSettings } from './modals/modal-settings.js';
+import { initAccountModal, openAccountSettings } from './modals/modal-account.js';
 
 document.addEventListener("DOMContentLoaded", async () => {
     // Initialisation immédiate de la barre d'outils de formatage
@@ -122,7 +123,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         await apiSavePublicKey(state.myPublicKeyBase64);
     }
 
-    renderProfileLoggedIn(state.currentUser);
+    window.openAccountSettingsModal = openAccountSettings;
+    renderProfileLoggedIn(state.currentUser, openAccountSettings);
 
     // Callbacks partagés pour le rendu de liste
     state.openConversationCallback = openConversation;
@@ -144,6 +146,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     initInfoModal();
     initCryptoModal();
     initSettingsModal();
+    initAccountModal();
 
     // Filtre de recherche dans la sidebar
     const searchInput = document.getElementById("searchInput");
@@ -184,7 +187,7 @@ export async function openConversation(convId) {
     if (!conv) return;
 
     hideWelcomeScreen();
-    updateChatHeader(conv.other_username);
+    updateChatHeader(conv.other_username, conv.other_tag, conv.other_avatar_url);
     setActiveSidebarConversation(state.currentConversationId);
 
     // Conversation protegee par mot de passe et actuellement verrouillee

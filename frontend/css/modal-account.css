@@ -1,0 +1,622 @@
+/* ==========================================================================
+   Modale des options et paramètres de compte PVCHAT
+   ========================================================================== */
+
+.modal-account-card {
+    max-width: 760px;
+    width: 95%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+}
+
+.modal-account-card .modal-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-account-card .modal-header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.account-settings-layout {
+    display: flex;
+    flex: 1;
+    min-height: 480px;
+    overflow: hidden;
+}
+
+/* Sidebar d'onglets gauche */
+.account-tabs {
+    width: 220px;
+    background: var(--modal-tabs-bg, #181428);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 14px 10px;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.account-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
+    width: 100%;
+}
+
+.account-tab-btn .tab-icon {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.account-tab-btn:hover {
+    background: var(--hover);
+    color: var(--text);
+}
+
+.account-tab-btn.active {
+    background: var(--purple);
+    color: #ffffff;
+}
+
+.account-tab-btn.danger-tab {
+    margin-top: auto;
+    color: #f87171;
+}
+
+.account-tab-btn.danger-tab:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+}
+
+.account-tab-btn.danger-tab.active {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* Contenu de l'onglet actif */
+.account-tab-content {
+    flex: 1;
+    padding: 22px 26px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--modal-content-bg, #1e1933);
+}
+
+.tab-pane {
+    display: none;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.tab-pane.active {
+    display: flex;
+}
+
+.tab-pane-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.danger-pane-title {
+    color: #f87171;
+}
+
+.tab-pane-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: -8px 0 6px;
+    line-height: 1.5;
+}
+
+/* Avatar Preview & Actions */
+.account-avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.account-avatar-preview {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    font-size: 22px;
+    font-weight: bold;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.account-avatar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.account-avatar-btn-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.account-btn-sm {
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    transition: 0.15s;
+}
+
+.account-btn-sm:hover {
+    background: var(--hover);
+    border-color: var(--purple);
+}
+
+.account-btn-sm-danger {
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.35);
+}
+
+.account-btn-sm-danger:hover {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: #ef4444;
+}
+
+/* Champs de formulaires */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    opacity: 0.9;
+}
+
+.form-subtext {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.4;
+}
+
+.input-with-copy {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.tag-badge-display {
+    background: var(--surface-elevated, #28203f);
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: bold;
+    color: #c4b5fd;
+    letter-spacing: 0.5px;
+    flex: 1;
+}
+
+/* Thèmes & Choix visuels */
+.theme-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+}
+
+.theme-card {
+    background: var(--modal-tabs-bg, #181428);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+    user-select: none;
+    color: var(--text);
+}
+
+.theme-card:hover {
+    border-color: var(--purple);
+    background: var(--hover);
+}
+
+.theme-card.active {
+    border-color: var(--purple);
+    background: var(--surface-elevated, #2b2046);
+}
+
+.theme-card-preview {
+    width: 100%;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.theme-card-preview.preview-default {
+    background: #140f2d;
+    color: #c4b5fd;
+    border: 1px solid #4a3875;
+}
+
+.theme-card-preview.preview-midnight {
+    background: #090710;
+    color: #e2e8f0;
+    border: 1px solid #2d2a3d;
+}
+
+.theme-card-preview.preview-light {
+    background: #eef2f7;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+}
+
+.theme-card span {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Sélecteur de couleurs d'accent */
+.accent-colors-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.accent-color-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s, border-color 0.15s;
+}
+
+.accent-color-circle:hover {
+    transform: scale(1.1);
+}
+
+.accent-color-circle.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+/* Tailles de police */
+.chat-font-size-row {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-font-btn {
+    flex: 1;
+    padding: 8px;
+    background: var(--modal-tabs-bg, #181428);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.chat-font-btn:hover {
+    background: var(--hover);
+    border-color: var(--purple);
+    color: var(--text);
+}
+
+.chat-font-btn.active {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #ffffff;
+}
+
+/* Empreinte cryptographique & Box */
+.safety-number-box {
+    background: var(--code-bg, #151124);
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.safety-number-code {
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: bold;
+    color: #a7f3d0;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 8px 0;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 6px;
+    user-select: all;
+}
+
+/* Boîte d'avertissement */
+.warning-box {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #fde68a;
+    line-height: 1.5;
+}
+
+.danger-box {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.danger-box-title {
+    color: #fca5a5;
+}
+
+.danger-box-label {
+    color: #fca5a5;
+}
+
+/* Tag dans le profil, le chat et les messages */
+.user-tag {
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-left: 4px;
+    opacity: 0.85;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: color 0.15s, opacity 0.15s;
+}
+
+.user-tag:hover {
+    color: var(--purple);
+    opacity: 1;
+}
+
+.header-user-tag {
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 450;
+    color: var(--muted);
+    margin-left: 6px;
+}
+
+/* Boutons de la section profil (engrenage + déconnexion) */
+.profile-actions-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-left: 0;
+}
+
+.account-gear-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.25s ease;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.account-gear-btn:hover {
+    background: var(--hover);
+    color: var(--text);
+    border-color: var(--purple);
+    transform: rotate(25deg);
+}
+
+.account-gear-btn svg {
+    display: block;
+    pointer-events: none;
+}
+
+/* Toast de notification rapide */
+.toast-notice {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #2e264b;
+    border: 1px solid var(--purple);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 10000;
+}
+
+.toast-notice.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   Overrides spécifiques au thème Clair Soft pour la modale de compte
+   ========================================================================== */
+
+html[data-theme="light"] .account-avatar-section {
+    background: #f8fafc;
+}
+
+html[data-theme="light"] .account-btn-sm {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+html[data-theme="light"] .account-btn-sm:hover {
+    background: #e2e8f0;
+}
+
+html[data-theme="light"] .account-btn-sm-danger {
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+html[data-theme="light"] .account-btn-sm-danger:hover {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+
+html[data-theme="light"] .tag-badge-display {
+    background: #f1f5f9;
+    color: #5b21b6;
+}
+
+html[data-theme="light"] .theme-card.active {
+    background: rgba(139, 92, 246, 0.1);
+}
+
+html[data-theme="light"] .accent-color-circle.active {
+    border-color: #0f172a;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f172a;
+}
+
+html[data-theme="light"] .safety-number-code {
+    background: #e2e8f0;
+    color: #047857;
+}
+
+html[data-theme="light"] .warning-box {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+}
+
+html[data-theme="light"] .danger-box {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+html[data-theme="light"] .danger-pane-title,
+html[data-theme="light"] .danger-box-title {
+    color: #dc2626;
+}
+
+html[data-theme="light"] .danger-box-label {
+    color: #991b1b;
+}
+
+html[data-theme="light"] .account-tab-btn.danger-tab {
+    color: #dc2626;
+}
+
+html[data-theme="light"] .account-tab-btn.danger-tab:hover {
+    background: rgba(220, 38, 38, 0.1);
+    color: #b91c1c;
+}
+
+html[data-theme="light"] .toast-notice {
+    background: #0f172a;
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+}
+
+/* Responsive mobile */
+@media (max-width: 640px) {
+    .account-settings-layout {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .account-tabs {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 8px;
+    }
+
+    .account-tab-btn {
+        padding: 8px 12px;
+        white-space: nowrap;
+        font-size: 12.5px;
+    }
+
+    .account-tab-btn.danger-tab {
+        margin-top: 0;
+    }
+
+    .account-tab-content {
+        padding: 16px;
+    }
+}

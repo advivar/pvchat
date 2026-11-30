@@ -60,6 +60,17 @@ async function initDb() {
             CREATE INDEX IF NOT EXISTS idx_attachments_msg ON attachments(message_id);
 
             ALTER TABLE users ADD COLUMN IF NOT EXISTS public_key TEXT;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS tag VARCHAR(8);
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(500);
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS bio VARCHAR(160) DEFAULT '';
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS theme_preference VARCHAR(30) DEFAULT 'default';
+            
+            -- Generation de tags retroactifs pour les utilisateurs existants
+            UPDATE users SET tag = SUBSTRING(MD5(id::text || username || created_at::text) FROM 1 FOR 6) WHERE tag IS NULL;
+            
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_users_tag ON users(LOWER(tag));
+            ALTER TABLE users DROP CONSTRAINT IF EXISTS users_username_key;
+
             ALTER TABLE conversations DROP COLUMN IF EXISTS password_hash;
             ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_id VARCHAR(64) REFERENCES attachments(id) ON DELETE SET NULL;
         `);

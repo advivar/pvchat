@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PVCHAT - Messagerie sécurisée</title>
-    <link rel="stylesheet" href="style.css?v=2.8">
+    <link rel="stylesheet" href="style.css?v=3.0">
+    <link rel="stylesheet" href="css/modal-account.css?v=3.0">
     <script type="module" src="scripts/app.js"></script>
 </head>
 
@@ -490,6 +491,216 @@
             </div>
         </div>
     </div>
+
+    <!-- Modale Paramètres et Options de Compte -->
+    <div id="accountSettingsModal" class="modal-overlay" hidden>
+        <div class="modal-card modal-account-card">
+            <div class="modal-header">
+                <h3>Options du compte</h3>
+                <button id="closeAccountModalBtn" class="modal-close" type="button" aria-label="Fermer">&times;</button>
+            </div>
+            <div class="account-settings-layout">
+                <!-- Navigation par onglets -->
+                <nav class="account-tabs">
+                    <button type="button" class="account-tab-btn active" data-tab="profile">
+                        <span class="tab-icon">👤</span> Mon Profil
+                    </button>
+                    <button type="button" class="account-tab-btn" data-tab="style">
+                        <span class="tab-icon">🎨</span> Style & Apparence
+                    </button>
+                    <button type="button" class="account-tab-btn" data-tab="security">
+                        <span class="tab-icon">🔒</span> Mot de passe
+                    </button>
+                    <button type="button" class="account-tab-btn" data-tab="crypto">
+                        <span class="tab-icon">🛡️</span> Chiffrement E2EE
+                    </button>
+                    <button type="button" class="account-tab-btn danger-tab" data-tab="danger">
+                        <span class="tab-icon">⚠️</span> Zone de danger
+                    </button>
+                </nav>
+
+                <!-- Zone de contenu -->
+                <div class="account-tab-content">
+                    <div id="accountFeedback" class="settings-feedback" hidden></div>
+
+                    <!-- Onglet 1 : Profil -->
+                    <div class="tab-pane active" id="tabPaneProfile">
+                        <h4 class="tab-pane-title">Mon Profil</h4>
+                        <p class="tab-pane-desc">Gérez votre nom d'affichage, votre photo de profil et votre bio.</p>
+
+                        <!-- Avatar -->
+                        <div class="account-avatar-section">
+                            <div id="accountAvatarPreview" class="account-avatar-preview purple">--</div>
+                            <div class="account-avatar-actions">
+                                <span style="font-size: 13px; font-weight: 600;">Photo de profil</span>
+                                <span style="font-size: 11px; color: var(--muted);">JPEG, PNG, WebP ou GIF. Max 3 Mo.</span>
+                                <div class="account-avatar-btn-row">
+                                    <button type="button" id="uploadAvatarBtn" class="account-btn-sm">Changer la photo</button>
+                                    <button type="button" id="deleteAvatarBtn" class="account-btn-sm account-btn-sm-danger">Supprimer</button>
+                                    <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nom d'affichage -->
+                        <div class="form-group">
+                            <label class="form-label" for="accountUsernameInput">Nom d'affichage</label>
+                            <input type="text" id="accountUsernameInput" class="search" placeholder="Votre nom d'utilisateur...">
+                            <span class="form-subtext">Ce nom est affiché à vos contacts dans les discussions.</span>
+                        </div>
+
+                        <!-- Identifiant permanent / Tag -->
+                        <div class="form-group">
+                            <label class="form-label">Identifiant unique permanent</label>
+                            <div class="input-with-copy">
+                                <div id="accountTagDisplay" class="tag-badge-display">#------</div>
+                                <button type="button" id="copyAccountTagBtn" class="copy-key-btn" style="padding: 9px 14px;">Copier 📋</button>
+                            </div>
+                            <span class="form-subtext">Votre tag unique garantit votre identité auprès de vos contacts, même si vous modifiez votre nom d'affichage.</span>
+                        </div>
+
+                        <!-- Bio / Description -->
+                        <div class="form-group">
+                            <label class="form-label" for="accountBioInput">Statut / Bio</label>
+                            <input type="text" id="accountBioInput" class="search" maxlength="160" placeholder="Une courte description ou statut (ex: Disponible, Ne pas déranger...)">
+                        </div>
+
+                        <button type="button" id="saveProfileBtn" class="auth-button" style="margin-top: 6px;">Enregistrer le profil</button>
+                    </div>
+
+                    <!-- Onglet 2 : Style & Apparence -->
+                    <div class="tab-pane" id="tabPaneStyle">
+                        <h4 class="tab-pane-title">Style & Apparence</h4>
+                        <p class="tab-pane-desc">Personnalisez le look et le thème de votre messagerie PVCHAT.</p>
+
+                        <div class="form-group">
+                            <label class="form-label">Thème général</label>
+                            <div class="theme-cards-grid">
+                                <div class="theme-card active" data-theme="default">
+                                    <div class="theme-card-preview preview-default">PVCHAT</div>
+                                    <span>Sombre Violet</span>
+                                </div>
+                                <div class="theme-card" data-theme="midnight">
+                                    <div class="theme-card-preview preview-midnight">AMOLED</div>
+                                    <span>Nuit Noire</span>
+                                </div>
+                                <div class="theme-card" data-theme="light">
+                                    <div class="theme-card-preview preview-light">Light</div>
+                                    <span>Clair Soft</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label class="form-label">Couleur d'accentuation</label>
+                            <div class="accent-colors-row">
+                                <div class="accent-color-circle active" data-color="#8b5cf6" style="background: #8b5cf6;" title="Violet (Défaut)"></div>
+                                <div class="accent-color-circle" data-color="#06b6d4" style="background: #06b6d4;" title="Bleu Cyan"></div>
+                                <div class="accent-color-circle" data-color="#10b981" style="background: #10b981;" title="Vert Émeraude"></div>
+                                <div class="accent-color-circle" data-color="#ec4899" style="background: #ec4899;" title="Rose Néon"></div>
+                                <div class="accent-color-circle" data-color="#f97316" style="background: #f97316;" title="Orange Ambre"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label class="form-label">Taille du texte du chat</label>
+                            <div class="chat-font-size-row">
+                                <button type="button" class="chat-font-btn" data-size="13px">Compact (13px)</button>
+                                <button type="button" class="chat-font-btn active" data-size="14.5px">Normal (14.5px)</button>
+                                <button type="button" class="chat-font-btn" data-size="16px">Confort (16px)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Onglet 3 : Mot de passe -->
+                    <div class="tab-pane" id="tabPaneSecurity">
+                        <h4 class="tab-pane-title">Sécurité du compte</h4>
+                        <p class="tab-pane-desc">Modifiez votre mot de passe pour sécuriser l'accès à votre compte.</p>
+
+                        <div class="form-group">
+                            <label class="form-label" for="accountCurrentPassword">Mot de passe actuel</label>
+                            <input type="password" id="accountCurrentPassword" class="search" placeholder="Votre mot de passe actuel..." autocomplete="current-password">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="accountNewPassword">Nouveau mot de passe</label>
+                            <input type="password" id="accountNewPassword" class="search" placeholder="Au moins 6 caractères..." autocomplete="new-password">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="accountConfirmPassword">Confirmer le nouveau mot de passe</label>
+                            <input type="password" id="accountConfirmPassword" class="search" placeholder="Retapez le nouveau mot de passe..." autocomplete="new-password">
+                        </div>
+
+                        <button type="button" id="changePasswordBtn" class="auth-button" style="margin-top: 6px;">Mettre à jour le mot de passe</button>
+                    </div>
+
+                    <!-- Onglet 4 : Chiffrement E2EE -->
+                    <div class="tab-pane" id="tabPaneCrypto">
+                        <h4 class="tab-pane-title">Chiffrement de bout en bout (E2EE)</h4>
+                        <p class="tab-pane-desc">Vos communications sont protégées par ECDH (P-256) et AES-GCM (256 bits).</p>
+
+                        <div class="safety-number-box">
+                            <label class="form-label">Empreinte de sécurité (Safety Number)</label>
+                            <div id="accountSafetyNumber" class="safety-number-code">CHARGEMENT...</div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                                <span class="form-subtext">Comparez ce numéro avec votre contact pour vérifier l'authenticité de vos échanges.</span>
+                                <button type="button" id="copySafetyNumberBtn" class="copy-key-btn">Copier 📋</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 6px;">
+                            <label class="form-label">Sauvegarde de la clé</label>
+                            <span class="form-subtext" style="margin-bottom: 6px;">Téléchargez une copie sécurisée de votre clé pour pouvoir la restaurer en cas de changement de navigateur.</span>
+                            <button type="button" id="downloadKeyBackupBtn" class="account-btn-sm" style="display: inline-flex; align-items: center; gap: 6px; width: fit-content;">
+                                💾 Télécharger ma clé de secours (JSON)
+                            </button>
+                        </div>
+
+                        <hr style="border: 0; border-top: 1px solid var(--border); margin: 10px 0;">
+
+                        <div class="warning-box">
+                            <strong>⚠️ Régénération de la paire de clés</strong>
+                            <p style="margin-top: 4px;">
+                                Si vous pensez que votre clé privée locale a été compromise, vous pouvez régénérer une nouvelle paire de clés. Vos anciens messages archivés ne pourront plus être déchiffrés sur ce navigateur, mais toutes vos futures conversations utiliseront la nouvelle clé.
+                            </p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="accountRegenPassword">Mot de passe de confirmation</label>
+                            <input type="password" id="accountRegenPassword" class="search" placeholder="Saisissez votre mot de passe pour valider..." autocomplete="off">
+                            <button type="button" id="regenerateKeysBtn" class="danger-outline-button" style="margin-top: 8px;">Régénérer une nouvelle paire de clés</button>
+                        </div>
+                    </div>
+
+                    <!-- Onglet 5 : Zone de danger -->
+                    <div class="tab-pane" id="tabPaneDanger">
+                        <h4 class="tab-pane-title danger-pane-title">Zone de danger</h4>
+                        <p class="tab-pane-desc">Actions irréversibles relatives à votre compte PVCHAT.</p>
+
+                        <div class="danger-box">
+                            <strong class="danger-box-title">🗑️ Supprimer définitivement mon compte</strong>
+                            <p style="font-size: 12px; color: var(--muted); line-height: 1.5;">
+                                La suppression de votre compte effacera instantanément votre profil, toutes vos discussions, l'intégralité de vos messages et vos pièces jointes stockées sur le serveur. Vos clés locales seront également détruites.
+                            </p>
+
+                            <div class="form-group" style="margin-top: 8px;">
+                                <label class="form-label danger-box-label" for="accountDeletePassword">Saisissez votre mot de passe pour confirmer</label>
+                                <input type="password" id="accountDeletePassword" class="search" placeholder="Votre mot de passe de compte..." autocomplete="off">
+                            </div>
+
+                            <button type="button" id="deleteAccountBtn" class="danger-button" style="margin-top: 6px;">
+                                Supprimer définitivement mon compte
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Rapide -->
+    <div id="toastNotice" class="toast-notice"></div>
 </body>
 
 </html>

@@ -10,6 +10,8 @@ async function getUserConversations(userId) {
             c.created_at,
             CASE WHEN c.user1_id = $1 THEN u2.id ELSE u1.id END AS other_user_id,
             CASE WHEN c.user1_id = $1 THEN u2.username ELSE u1.username END AS other_username,
+            CASE WHEN c.user1_id = $1 THEN u2.tag ELSE u1.tag END AS other_tag,
+            CASE WHEN c.user1_id = $1 THEN u2.avatar_url ELSE u1.avatar_url END AS other_avatar_url,
             (SELECT content FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) AS last_message,
             (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) AS last_message_date,
             COALESCE(cs.is_hidden, FALSE) AS is_hidden,
@@ -35,6 +37,8 @@ async function findBetween(currentUserId, u1, u2) {
         SELECT c.id,
                CASE WHEN c.user1_id = $1 THEN u2.id ELSE u1.id END AS other_user_id,
                CASE WHEN c.user1_id = $1 THEN u2.username ELSE u1.username END AS other_username,
+               CASE WHEN c.user1_id = $1 THEN u2.tag ELSE u1.tag END AS other_tag,
+               CASE WHEN c.user1_id = $1 THEN u2.avatar_url ELSE u1.avatar_url END AS other_avatar_url,
                CASE WHEN cs.password_hash IS NOT NULL THEN TRUE ELSE FALSE END AS has_password
         FROM conversations c
         JOIN users u1 ON c.user1_id = u1.id

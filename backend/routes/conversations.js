@@ -62,6 +62,8 @@ router.post('/', authMiddleware, async (req, res) => {
                 id: newId,
                 other_user_id: target.id,
                 other_username: target.username,
+                other_tag: target.tag,
+                other_avatar_url: target.avatar_url,
                 last_message: null,
                 has_password: false
             },
@@ -216,7 +218,10 @@ router.post('/:id/messages', authMiddleware, rateLimiter(10000, 20), requireConv
             trimmedContent,
             firstId
         );
-        newMsg.sender_name = req.user.username;
+        const sender = await userRepo.findById(userId);
+        newMsg.sender_name = sender ? sender.username : req.user.username;
+        newMsg.sender_tag = sender ? sender.tag : (req.user.tag || null);
+        newMsg.sender_avatar_url = sender ? sender.avatar_url : null;
 
         newMsg.attachments = [];
         for (const att of validAttachments) {

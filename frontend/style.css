@@ -3,11 +3,46 @@
     --background: #0b0d14;
     --sidebar: #11141e;
     --panel: #171b28;
+    --input-bg: #171b28;
     --hover: #222638;
     --border: #292e40;
     --text: #f1f3f9;
     --muted: #9299ad;
     --purple: #8b5cf6;
+    --modal-tabs-bg: #181428;
+    --modal-content-bg: #1e1933;
+    --surface-elevated: #28203f;
+    --code-bg: #151124;
+}
+
+html[data-theme="midnight"] {
+    --background: #050508;
+    --sidebar: #0a0a0f;
+    --panel: #111118;
+    --input-bg: #111118;
+    --hover: #191924;
+    --border: #1f1f2e;
+    --text: #f8fafc;
+    --muted: #71717a;
+    --modal-tabs-bg: #0a0a0f;
+    --modal-content-bg: #111118;
+    --surface-elevated: #191924;
+    --code-bg: #07070c;
+}
+
+html[data-theme="light"] {
+    --background: #eef2f7;
+    --sidebar: #f8fafc;
+    --panel: #ffffff;
+    --input-bg: #f1f5f9;
+    --hover: #e2e8f0;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --modal-tabs-bg: #f1f5f9;
+    --modal-content-bg: #ffffff;
+    --surface-elevated: #f1f5f9;
+    --code-bg: #f1f5f9;
 }
 
 /* Reset et styles fondamentaux */
@@ -141,6 +176,7 @@ button {
     border-radius: 12px;
     font-size: 12px;
     font-weight: bold;
+    overflow: hidden;
 }
 
 .purple {
@@ -172,10 +208,21 @@ button {
 }
 
 .conversation-info strong {
+    display: flex;
+    align-items: baseline;
     font-size: 13px;
+    min-width: 0;
+}
+
+.conv-username {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
+}
+
+.conversation-info strong .user-tag {
+    flex-shrink: 0;
 }
 
 .conversation-info small {
@@ -239,36 +286,81 @@ button {
 
 .profile {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
     margin-top: auto;
-    padding-top: 15px;
+    padding-top: 14px;
     border-top: 1px solid var(--border);
+    width: 100%;
+    min-width: 0;
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
 }
 
 .profile-info {
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 5px;
+    min-width: 0;
+    gap: 3px;
     font-size: 12px;
+}
+
+.profile-name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.profile-username {
+    font-size: 13px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.profile-name-row .user-tag {
+    margin-left: 0;
+    flex-shrink: 0;
 }
 
 .profile-info small {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .logout-button {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 6px 12px;
+    padding: 0 12px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12.5px;
     cursor: pointer;
     transition: 0.15s;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .logout-button:hover {
@@ -410,8 +502,13 @@ button {
 .message-content {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
     min-width: 0;
+}
+
+.message.sent .message-content {
+    align-items: flex-end;
 }
 
 .message-author {
@@ -420,6 +517,8 @@ button {
 }
 
 .message-bubble {
+    width: fit-content;
+    max-width: 100%;
     padding: 12px 15px;
     background: var(--panel);
     border: 1px solid var(--border);
@@ -1030,7 +1129,8 @@ button {
 
     .profile {
         display: flex;
-        align-items: center;
+        flex-direction: column;
+        align-items: stretch;
         gap: 10px;
         margin-top: auto;
         padding-top: 14px;
@@ -1042,9 +1142,9 @@ button {
     }
 
     .profile .logout-button {
-        display: block;
-        padding: 8px 12px;
-        font-size: 12px;
+        display: inline-flex;
+        padding: 0 12px;
+        font-size: 12.5px;
     }
 
     .profile .auth-actions {
@@ -3095,3 +3195,448 @@ body.lightbox-open {
     color: #6ee7b7;
 }
 
+/* ==========================================================================
+   Thème Nuit Noire (AMOLED / Midnight) — Harmonisation complète
+   ========================================================================== */
+
+html[data-theme="midnight"] .chat {
+    background:
+        radial-gradient(ellipse at top right, #120e21, transparent 45%),
+        var(--background);
+}
+
+html[data-theme="midnight"] .chat-header,
+html[data-theme="midnight"] .composer {
+    background: rgba(10, 10, 15, 0.92);
+}
+
+html[data-theme="midnight"] .conversation.active {
+    background: #171326;
+}
+
+/* ==========================================================================
+   Thème Clair Soft (Light) — Harmonisation complète et lisibilité maximale
+   ========================================================================== */
+
+/* Champs de saisie partout (sidebar, modales, profil, sécurité) */
+html[data-theme="light"] .search {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+html[data-theme="light"] .search::placeholder {
+    color: #64748b;
+}
+
+html[data-theme="light"] .search:focus {
+    background: #ffffff;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+}
+
+/* Barre latérale */
+html[data-theme="light"] .sidebar {
+    box-shadow: 1px 0 12px rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme="light"] .conversation.active {
+    background: rgba(139, 92, 246, 0.12);
+}
+
+html[data-theme="light"] .conv-item-settings-btn {
+    background: #ffffff;
+    border-color: var(--border);
+    color: #475569;
+}
+
+html[data-theme="light"] .conv-item-settings-btn:hover {
+    background: rgba(139, 92, 246, 0.12);
+    color: #5b21b6;
+    border-color: var(--purple);
+}
+
+html[data-theme="light"] .new-conversation {
+    color: #5b21b6;
+    border-color: #a78bfa;
+    background: rgba(139, 92, 246, 0.05);
+}
+
+html[data-theme="light"] .new-conversation:hover {
+    background: rgba(139, 92, 246, 0.12);
+}
+
+html[data-theme="light"] .logout-button {
+    background: #ffffff;
+    color: #475569;
+    border-color: var(--border);
+}
+
+html[data-theme="light"] .logout-button:hover {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #ef4444;
+}
+
+/* Zone principale de discussion et en-tête */
+html[data-theme="light"] .chat {
+    background:
+        radial-gradient(ellipse at top right, rgba(139, 92, 246, 0.08), transparent 48%),
+        var(--background);
+}
+
+html[data-theme="light"] .chat-header {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+}
+
+html[data-theme="light"] .chat-status-btn,
+html[data-theme="light"] .lock-conv-button {
+    background: rgba(139, 92, 246, 0.1);
+    border-color: rgba(139, 92, 246, 0.3);
+    color: #5b21b6;
+}
+
+html[data-theme="light"] .chat-status-btn:hover,
+html[data-theme="light"] .lock-conv-button:hover {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #ffffff;
+}
+
+html[data-theme="light"] .welcome-github-link {
+    background: #ffffff;
+    color: #5b21b6;
+    border-color: var(--border);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .welcome-github-link:hover {
+    background: #f1f5f9;
+    border-color: var(--purple);
+}
+
+/* Bulles de messages reçues et Markdown */
+html[data-theme="light"] .message.received .message-bubble {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .message.received .message-bubble strong {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .message.received .message-bubble .chat-link {
+    color: #6d28d9;
+}
+
+html[data-theme="light"] .message.received .message-bubble .chat-inline-code {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+html[data-theme="light"] .message.received .message-bubble .chat-quote {
+    background: rgba(139, 92, 246, 0.08);
+    color: #334155;
+}
+
+html[data-theme="light"] .message.received .chat-code-block {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .message.received .code-block-header {
+    background: #eef2f7;
+    border-bottom-color: #cbd5e1;
+}
+
+html[data-theme="light"] .message.received .code-block-lang {
+    color: #6d28d9;
+}
+
+html[data-theme="light"] .message.received .chat-code-block pre code {
+    color: #1e293b;
+}
+
+html[data-theme="light"] .message.received .chat-spoiler {
+    background: #cbd5e1;
+}
+
+html[data-theme="light"] .message.received .chat-spoiler:hover {
+    background: #94a3b8;
+}
+
+html[data-theme="light"] .message.received .chat-spoiler.revealed {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+html[data-theme="light"] .message-bubble.message-bubble-notice {
+    background: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
+    color: #475569 !important;
+}
+
+/* Pièces jointes dans les messages reçus */
+html[data-theme="light"] .message.received .message-attachments-encart {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .message.received .message-attachment-card {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .message.received .message-attachment-card:hover {
+    background: #f8fafc;
+    border-color: var(--purple);
+}
+
+html[data-theme="light"] .message.received .message-attachment-icon {
+    background: rgba(139, 92, 246, 0.14);
+    color: #6d28d9;
+}
+
+html[data-theme="light"] .message.received .message-image-fallback {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+/* Zone de saisie (Composer), barre de formatage et surlignage */
+html[data-theme="light"] .composer {
+    background: rgba(255, 255, 255, 0.94);
+    border-top: 1px solid var(--border);
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-btn {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-btn svg {
+    color: #334155;
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-btn:hover {
+    background: #e2e8f0;
+    border-color: var(--purple);
+    color: #0f172a;
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-btn:hover svg {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-btn.is-active {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #ffffff;
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-btn.is-active svg {
+    color: #ffffff;
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-btn:disabled {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-btn:disabled svg {
+    color: #94a3b8;
+}
+
+html[data-theme="light"] .composer-toolbar .toolbar-sep {
+    background: #cbd5e1;
+}
+
+html[data-theme="light"] .composer-box {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .composer-box:focus-within {
+    background: #ffffff;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.14);
+}
+
+html[data-theme="light"] .composer textarea {
+    caret-color: #0f172a;
+}
+
+html[data-theme="light"] .input-highlights {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .input-highlights .hl-marker {
+    color: #7c3aed;
+}
+
+html[data-theme="light"] .input-highlights .hl-bold {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .input-highlights .hl-italic {
+    color: #1e293b;
+}
+
+html[data-theme="light"] .input-highlights .hl-code {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #5b21b6;
+}
+
+html[data-theme="light"] .input-highlights .hl-spoiler {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+html[data-theme="light"] .send-button:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+}
+
+html[data-theme="light"] .send-button:disabled svg {
+    color: #94a3b8;
+}
+
+html[data-theme="light"] .attach-button {
+    color: #6d28d9;
+    background: rgba(139, 92, 246, 0.1);
+}
+
+html[data-theme="light"] .attach-button:hover {
+    background: var(--purple);
+    color: #ffffff;
+}
+
+html[data-theme="light"] .staged-attachments-bar {
+    background: rgba(248, 250, 252, 0.96);
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .staged-attachment-chip {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+html[data-theme="light"] .staged-chip-name {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .staged-chip-size {
+    color: #64748b;
+}
+
+html[data-theme="light"] .staged-chip-icon {
+    background: rgba(139, 92, 246, 0.14);
+    color: #6d28d9;
+}
+
+html[data-theme="light"] .dropzone-card {
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+}
+
+html[data-theme="light"] .dropzone-title {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .dropzone-subtitle {
+    color: #475569;
+}
+
+html[data-theme="light"] .attachment-toast {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .attachment-toast.error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+}
+
+html[data-theme="light"] .attachment-toast.success {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+}
+
+/* Modales (Paramètres, Nouvelle discussion, Crypto, Infos) & Écran de déverrouillage */
+html[data-theme="light"] .modal-overlay {
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+}
+
+html[data-theme="light"] .modal-card {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+}
+
+html[data-theme="light"] .settings-feedback-success {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+}
+
+html[data-theme="light"] .settings-feedback-error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+}
+
+html[data-theme="light"] .settings-status-notice {
+    background: rgba(139, 92, 246, 0.1);
+    color: #5b21b6;
+}
+
+html[data-theme="light"] .settings-confirm-box {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+html[data-theme="light"] .crypto-status-badge-ok {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+html[data-theme="light"] .crypto-status-badge-warn {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+html[data-theme="light"] .key-code-block {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #1e40af;
+}
+
+html[data-theme="light"] .key-code-block.private-key-block {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+html[data-theme="light"] .unlock-panel-card {
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .unlock-panel-error {
+    background: #fef2f2;
+    color: #991b1b;
+}
