@@ -1,11 +1,17 @@
 -- Table des utilisateurs
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
-    username VARCHAR(50) UNIQUE NOT NULL,
+    username VARCHAR(50) NOT NULL,
+    tag VARCHAR(8) UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
+    avatar_url VARCHAR(500),
+    bio VARCHAR(160) DEFAULT '',
+    theme_preference VARCHAR(30) DEFAULT 'default',
     public_key TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_tag ON users(LOWER(tag));
 
 -- Table des conversations privees (1 a 1)
 CREATE TABLE IF NOT EXISTS conversations (

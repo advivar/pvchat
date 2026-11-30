@@ -1,7 +1,7 @@
 // Modale de création d'une nouvelle discussion et autocomplétion des utilisateurs
 
 import { apiSearchUsers, apiCreateConversation } from '../api.js';
-import { getAvatarColor, getInitials } from '../ui.js';
+import { getAvatarColor, getInitials, normalizeAvatarUrl } from '../ui.js';
 import { refreshConversations } from '../chat/messages.js';
 
 let searchTimeout = null;
@@ -74,10 +74,21 @@ export function initNewChatModal(openConversationCallback) {
 
                         const avatarDiv = document.createElement("div");
                         avatarDiv.className = `avatar ${getAvatarColor(user.username)}`;
-                        avatarDiv.textContent = getInitials(user.username);
+                        const safeAvatarUrl = normalizeAvatarUrl(user.avatar_url);
+                        if (safeAvatarUrl) {
+                            avatarDiv.innerHTML = `<img src="${safeAvatarUrl}" alt="${user.username}" class="avatar-img">`;
+                        } else {
+                            avatarDiv.textContent = getInitials(user.username);
+                        }
 
                         const strong = document.createElement("strong");
                         strong.textContent = user.username;
+                        if (user.tag) {
+                            const tagSpan = document.createElement("span");
+                            tagSpan.className = "user-tag";
+                            tagSpan.textContent = `#${user.tag}`;
+                            strong.appendChild(tagSpan);
+                        }
 
                         item.appendChild(avatarDiv);
                         item.appendChild(strong);

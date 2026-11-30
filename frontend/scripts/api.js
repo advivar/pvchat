@@ -191,3 +191,81 @@ export async function apiVerifyAccountPassword(password) {
     if (!res.ok) throw new Error(data.error || "Mot de passe du compte incorrect");
     return data;
 }
+
+// Mise à jour des informations de profil
+export async function apiUpdateProfile(profileData) {
+    const res = await fetch(`${API_BASE}/users/me`, {
+        method: "PATCH",
+        headers: authHeaders(),
+        body: JSON.stringify(profileData)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Erreur lors de la mise à jour du profil");
+    return data;
+}
+
+// Upload de la photo de profil (Avatar)
+export async function apiUploadAvatar(file) {
+    const token = localStorage.getItem("pvchat_token");
+    const formData = new FormData();
+    formData.append("avatar", file);
+
+    const headers = {};
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+    const res = await fetch(`${API_BASE}/users/me/avatar`, {
+        method: "POST",
+        headers,
+        body: formData
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Erreur lors de l'upload de l'avatar");
+    return data;
+}
+
+// Suppression de la photo de profil
+export async function apiDeleteAvatar() {
+    const res = await fetch(`${API_BASE}/users/me/avatar`, {
+        method: "DELETE",
+        headers: authHeaders()
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Erreur lors de la suppression de l'avatar");
+    return data;
+}
+
+// Modification du mot de passe
+export async function apiChangePassword(currentPassword, newPassword) {
+    const res = await fetch(`${API_BASE}/users/me/password`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify({ currentPassword, newPassword })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Erreur lors du changement de mot de passe");
+    return data;
+}
+
+// Régénération sécurisée des clés E2EE
+export async function apiRegenerateKeys(password, publicKey) {
+    const res = await fetch(`${API_BASE}/users/me/regenerate-keys`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ password, public_key: publicKey })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Erreur lors de la régénération des clés");
+    return data;
+}
+
+// Suppression définitive du compte
+export async function apiDeleteAccount(password) {
+    const res = await fetch(`${API_BASE}/users/me`, {
+        method: "DELETE",
+        headers: authHeaders(),
+        body: JSON.stringify({ password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Erreur lors de la suppression du compte");
+    return data;
+}

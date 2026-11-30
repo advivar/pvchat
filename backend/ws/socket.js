@@ -26,6 +26,7 @@ function initWebSocket(server) {
                 }
                 ws.userId = decoded.userId;
                 ws.username = decoded.username;
+                ws.tag = decoded.tag;
             });
         } catch (e) {
             ws.close(4000, 'Erreur de connexion');

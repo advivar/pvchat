@@ -18,6 +18,13 @@ export function getAvatarColor(name) {
     return AVATAR_COLORS[sum % AVATAR_COLORS.length];
 }
 
+// Normalise l'URL d'avatar pour passer par le proxy /api
+export function normalizeAvatarUrl(url) {
+    if (!url || typeof url !== "string") return null;
+    if (url.startsWith("/users/")) return `/api${url}`;
+    return url;
+}
+
 // Détecte si une pièce jointe est une image d'après son MIME type ou son extension
 export function isImageAttachment(att) {
     if (!att) return false;
@@ -95,13 +102,27 @@ export function renderConversationList(conversations, currentConversationId, onC
 
         const avatarSpan = document.createElement("span");
         avatarSpan.className = `avatar ${color}`;
-        avatarSpan.textContent = getInitials(conv.other_username);
+        const otherAvatarUrl = normalizeAvatarUrl(conv.other_avatar_url);
+        if (otherAvatarUrl) {
+            avatarSpan.innerHTML = `<img src="${otherAvatarUrl}" alt="${escapeHtml(conv.other_username)}" class="avatar-img">`;
+        } else {
+            avatarSpan.textContent = getInitials(conv.other_username);
+        }
 
         const infoSpan = document.createElement("span");
         infoSpan.className = "conversation-info";
 
         const strong = document.createElement("strong");
-        strong.textContent = conv.other_username;
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "conv-username";
+        nameSpan.textContent = conv.other_username;
+        strong.appendChild(nameSpan);
+        if (conv.other_tag) {
+            const tagSpan = document.createElement("span");
+            tagSpan.className = "user-tag";
+            tagSpan.textContent = `#${conv.other_tag}`;
+            strong.appendChild(tagSpan);
+        }
 
         const small = document.createElement("small");
         small.textContent = preview;
@@ -189,7 +210,12 @@ export function appendMessageToDOM(msg, currentUser) {
         const color = getAvatarColor(msg.sender_name || "?");
         const avatar = document.createElement("div");
         avatar.className = `avatar ${color} message-avatar`;
-        avatar.textContent = getInitials(msg.sender_name);
+        const senderAvatarUrl = normalizeAvatarUrl(msg.sender_avatar_url);
+        if (senderAvatarUrl) {
+            avatar.innerHTML = `<img src="${senderAvatarUrl}" alt="${escapeHtml(msg.sender_name)}" class="avatar-img">`;
+        } else {
+            avatar.textContent = getInitials(msg.sender_name);
+        }
         div.appendChild(avatar);
     }
 
@@ -200,6 +226,12 @@ export function appendMessageToDOM(msg, currentUser) {
         const author = document.createElement("div");
         author.className = "message-author";
         author.textContent = msg.sender_name;
+        if (msg.sender_tag) {
+            const tagSpan = document.createElement("span");
+            tagSpan.className = "user-tag";
+            tagSpan.textContent = `#${msg.sender_tag}`;
+            author.appendChild(tagSpan);
+        }
         content.appendChild(author);
     }
 
@@ -386,15 +418,29 @@ export function hideWelcomeScreen() {
     if (welcome) welcome.style.display = "none";
 }
 
-export function updateChatHeader(username) {
+export function updateChatHeader(username, tag = null, avatarUrl = null) {
     const color = getAvatarColor(username);
     const headerAvatar = document.getElementById("headerAvatar");
+    const safeAvatarUrl = normalizeAvatarUrl(avatarUrl);
     if (headerAvatar) {
-        headerAvatar.className = `avatar ${color}`;
-        headerAvatar.textContent = getInitials(username);
+        if (safeAvatarUrl) {
+            headerAvatar.className = "avatar";
+            headerAvatar.innerHTML = `<img src="${safeAvatarUrl}" alt="${escapeHtml(username)}" class="avatar-img">`;
+        } else {
+            headerAvatar.className = `avatar ${color}`;
+            headerAvatar.textContent = getInitials(username);
+        }
     }
     const chatTitle = document.getElementById("chatTitle");
-    if (chatTitle) chatTitle.textContent = username;
+    if (chatTitle) {
+        chatTitle.textContent = username;
+        if (tag) {
+            const tagSpan = document.createElement("span");
+            tagSpan.className = "header-user-tag";
+            tagSpan.textContent = `#${tag}`;
+            chatTitle.appendChild(tagSpan);
+        }
+    }
 
     const statusBtn = document.getElementById("chatStatusBtn");
     const placeholder = document.getElementById("chatStatusPlaceholder");
@@ -459,28 +505,83 @@ export function renderProfileLoggedOut() {
     updateToolbarDisabledState(true);
 }
 
-export function renderProfileLoggedIn(user) {
+export function renderProfileLoggedIn(user, onOpenSettings = null) {
     const profileSection = document.getElementById("profileSection");
     if (!profileSection) return;
     profileSection.innerHTML = "";
 
     const color = getAvatarColor(user.username);
 
+    const topRow = document.createElement("div");
+    topRow.className = "profile-top";
+
     const avatarDiv = document.createElement("div");
     avatarDiv.className = `avatar ${color}`;
-    avatarDiv.textContent = getInitials(user.username);
+    const safeAvatarUrl = normalizeAvatarUrl(user.avatar_url);
+    if (safeAvatarUrl) {
+        avatarDiv.innerHTML = `<img src="${safeAvatarUrl}" alt="${escapeHtml(user.username)}" class="avatar-img">`;
+    } else {
+        avatarDiv.textContent = getInitials(user.username);
+    }
 
     const infoDiv = document.createElement("div");
     infoDiv.className = "profile-info";
 
+    const nameRow = document.createElement("div");
+    nameRow.className = "profile-name-row";
+
     const strong = document.createElement("strong");
+    strong.className = "profile-username";
     strong.textContent = user.username;
+    strong.title = user.username;
+    nameRow.appendChild(strong);
+
+    if (user.tag) {
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "user-tag";
+        tagSpan.textContent = `#${user.tag}`;
+        tagSpan.title = "Cliquez pour copier votre identifiant unique";
+        tagSpan.addEventListener("click", (e) => {
+            e.stopPropagation();
+            navigator.clipboard.writeText(`#${user.tag}`);
+            const toast = document.getElementById("toastNotice");
+            if (toast) {
+                toast.textContent = "Identifiant copié !";
+                toast.classList.add("show");
+                setTimeout(() => toast.classList.remove("show"), 2000);
+            }
+        });
+        nameRow.appendChild(tagSpan);
+    }
 
     const small = document.createElement("small");
-    small.textContent = "En ligne";
+    small.textContent = user.bio ? user.bio : "En ligne";
+    if (user.bio) small.title = user.bio;
 
-    infoDiv.appendChild(strong);
+    infoDiv.appendChild(nameRow);
     infoDiv.appendChild(small);
+
+    topRow.appendChild(avatarDiv);
+    topRow.appendChild(infoDiv);
+
+    const actionsWrapper = document.createElement("div");
+    actionsWrapper.className = "profile-actions-wrapper";
+
+    // Bouton options de compte (icone engrenage a gauche de deconnexion)
+    const gearBtn = document.createElement("button");
+    gearBtn.id = "accountSettingsBtn";
+    gearBtn.className = "account-gear-btn";
+    gearBtn.title = "Options du compte";
+    gearBtn.setAttribute("aria-label", "Options du compte");
+    gearBtn.setAttribute("type", "button");
+    gearBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`;
+    gearBtn.addEventListener("click", () => {
+        if (typeof onOpenSettings === "function") {
+            onOpenSettings();
+        } else if (window.openAccountSettingsModal) {
+            window.openAccountSettingsModal();
+        }
+    });
 
     const logoutBtn = document.createElement("button");
     logoutBtn.id = "logoutButton";
@@ -493,9 +594,11 @@ export function renderProfileLoggedIn(user) {
         window.location.reload();
     });
 
-    profileSection.appendChild(avatarDiv);
-    profileSection.appendChild(infoDiv);
-    profileSection.appendChild(logoutBtn);
+    actionsWrapper.appendChild(gearBtn);
+    actionsWrapper.appendChild(logoutBtn);
+
+    profileSection.appendChild(topRow);
+    profileSection.appendChild(actionsWrapper);
 
     const inp = document.getElementById("messageInput");
     const btn = document.getElementById("sendButton");

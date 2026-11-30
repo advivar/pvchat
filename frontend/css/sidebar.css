@@ -94,6 +94,7 @@
     border-radius: 12px;
     font-size: 12px;
     font-weight: bold;
+    overflow: hidden;
 }
 
 .purple {
@@ -125,10 +126,21 @@
 }
 
 .conversation-info strong {
+    display: flex;
+    align-items: baseline;
     font-size: 13px;
+    min-width: 0;
+}
+
+.conv-username {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    min-width: 0;
+}
+
+.conversation-info strong .user-tag {
+    flex-shrink: 0;
 }
 
 .conversation-info small {
@@ -192,36 +204,81 @@
 
 .profile {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
     margin-top: auto;
-    padding-top: 15px;
+    padding-top: 14px;
     border-top: 1px solid var(--border);
+    width: 100%;
+    min-width: 0;
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
 }
 
 .profile-info {
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 5px;
+    min-width: 0;
+    gap: 3px;
     font-size: 12px;
+}
+
+.profile-name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.profile-username {
+    font-size: 13px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.profile-name-row .user-tag {
+    margin-left: 0;
+    flex-shrink: 0;
 }
 
 .profile-info small {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .logout-button {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 6px 12px;
+    padding: 0 12px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12.5px;
     cursor: pointer;
     transition: 0.15s;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .logout-button:hover {
