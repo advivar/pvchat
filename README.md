@@ -2,7 +2,34 @@
 
 PVCHAT est une messagerie instantanée privée (discussions 1-à-1) auto-hébergeable, avec chiffrement de bout en bout côté navigateur et verrouillage individuel des conversations par mot de passe.
 
-Le projet est volontairement conçu sans stack lourde : frontend en JavaScript natif (ES Modules, sans framework ni bundler), API Node.js/Express + WebSocket, base PostgreSQL et reverse-proxy Nginx dans Docker Compose.
+Le projet est volontairement conçu sans stack lourde : frontend en JavaScript natif (ES Modules, sans framework ni bundler), API Node.js/Express + WebSocket, base PostgreSQL et reverse-proxy Nginx, le tout orchestré par Docker Compose.
+
+## Comment l'application est découpée (3 conteneurs)
+
+Au lieu de tout empiler sur un seul serveur, PVCHAT tourne dans **3 conteneurs Docker** démarrés ensemble par `infra/docker-compose.yml` :
+
+```text
+Navigateur ──► [ Nginx :9080 ] ──(web-net)──► [ Backend Node.js :3000 ] ──(db-net)──► [ PostgreSQL ]
+```
+
+**Pourquoi trois conteneurs ?**
+- **Un rôle chacun** : le serveur web, la logique applicative et la base de données restent séparés. On peut redémarrer ou mettre à jour le backend sans toucher à la base.
+- **Isolation réseau** : seul Nginx est exposé sur la machine (port `9080`). Le backend ne parle qu'à Nginx (`web-net`) et à PostgreSQL, et PostgreSQL est enfermé dans un réseau interne (`db-net`) totalement coupé de l'extérieur.
+- **Installation sans prise de tête** : rien à installer sur l'hôte (ni Node, ni Postgres, ni Nginx), Docker télécharge les images et monte tout en une commande.
+
+Voici ce qu'il y a dans chacun :
+
+1. **`pvchat-nginx` (reverse-proxy & frontend)**
+   - **Installation** : image officielle `nginx:alpine` (pas de build). Docker monte simplement la config `infra/nginx/default.conf` et le dossier `frontend/` en lecture seule.
+   - **Rôle** : porte d'entrée unique. Il renvoie directement les fichiers statiques (`index.html`, CSS, JS) sur `/`, redirige les appels `/api/` et les connexions temps réel `/ws` vers le backend, et applique les en-têtes de sécurité HTTP (CSP, `X-Frame-Options`, `nosniff`, etc.). Passer par un point d'entrée unique évite d'exposer Node.js directement et supprime les problèmes de CORS.
+
+2. **`pvchat-backend` (API REST & WebSocket)**
+   - **Installation** : construit à partir de `backend/Dockerfile` sur `node:20-alpine`, exécuté sous l'utilisateur non-root `node`. `npm install --omit=dev` y installe Express, `ws` (WebSocket), `pg` (client PostgreSQL), `bcrypt`, `jsonwebtoken` et `busboy` (streaming d'uploads). Les fichiers envoyés (pièces jointes et avatars) sont stockés dans un volume persistant `pvchat_uploads`.
+   - **Rôle** : gère les comptes, l'authentification JWT, les vérifications d'accès, l'enregistrement des messages chiffrés, la diffusion temps réel en WebSocket et le stockage/nettoyage des pièces jointes.
+
+3. **`pvchat-postgres` (base de données)**
+   - **Installation** : image officielle `postgres:18-alpine`. Au premier démarrage, `backend/db/init.sql` est exécuté automatiquement pour créer les tables, et les données sont conservées dans le volume Docker `pvchat_pgdata`.
+   - **Rôle** : stocke les utilisateurs (mots de passe hashés + clés publiques E2EE), les conversations, les messages chiffrés, les mots de passe de verrouillage et les métadonnées des pièces jointes.
 
 ## Fonctionnalités
 
@@ -33,6 +60,7 @@ pvchat/
 │       └── modals/            # Nouveau chat, paramètres, compte, diagnostic crypto
 │
 ├── backend/                   # API REST et serveur WebSocket (Node.js / Express)
+│   ├── Dockerfile             # Image Node 20 Alpine (utilisateur non-root)
 │   ├── index.js               # Serveur HTTP, CORS, montage des routes et WS
 │   ├── config.js              # Variables d'environnement, limites et quotas
 │   ├── db/
@@ -50,19 +78,11 @@ pvchat/
     └── nginx/default.conf     # Reverse-proxy, routage /api et /ws, en-têtes sécurité
 ```
 
-## Architecture et fonctionnement global
+## Fonctionnement des échanges
 
-Tout le trafic passe par Nginx (port `9080` par défaut) :
+À la connexion, le backend vérifie le mot de passe (`bcrypt`) et délivre un JWT valide 24h. Ce token est transmis dans l'en-tête `Authorization: Bearer` pour les requêtes API et en paramètre d'URL à l'ouverture du WebSocket. Lorsqu'un message est envoyé, le serveur enregistre le contenu chiffré en base puis diffuse l'événement `new_message` uniquement aux connexions WebSocket appartenant aux deux participants de la conversation.
 
-- `/` sert directement les fichiers statiques du dossier `frontend/`.
-- `/api/` redirige les requêtes REST vers le backend Express (sans buffering disque pour supporter le streaming des gros fichiers).
-- `/ws` gère l'upgrade WebSocket vers le même serveur Node.js.
-
-PostgreSQL tourne sur un réseau Docker interne (`db-net`) non exposé à l'extérieur.
-
-À la connexion, le serveur vérifie le mot de passe (`bcrypt`) et délivre un JWT valide 24h. Ce token est transmis dans l'en-tête `Authorization: Bearer` pour l'API et en paramètre de requête à l'ouverture du WebSocket. Lorsqu'un message est envoyé, le backend enregistre le contenu en base puis diffuse l'événement `new_message` uniquement aux connexions WebSocket appartenant aux deux participants de la conversation.
-
-Les pièces jointes sont streamées sur disque via `busboy` sous un nom UUID (`<uuid>.bin`), avec vérification de l'appartenance à la conversation aussi bien à l'upload qu'au téléchargement. Un quota global (20 Go par défaut) et une tâche horaire suppriment automatiquement les fichiers orphelins (> 2h sans message lié) et les fichiers expirés (14 jours par défaut).
+Les pièces jointes passent par Nginx sans buffering disque et sont streamées directement via `busboy` sous un nom UUID (`<uuid>.bin`), avec contrôle d'appartenance à la conversation à l'upload comme au téléchargement. Un quota global (20 Go par défaut) et une tâche horaire suppriment automatiquement les fichiers orphelins (> 2h sans message lié) et les fichiers expirés (14 jours par défaut).
 
 > À noter : le chiffrement E2EE porte sur le texte des messages. Les pièces jointes sont protégées par contrôle d'accès serveur (JWT + appartenance à la conversation) mais ne sont pas chiffrées côté client.
 
